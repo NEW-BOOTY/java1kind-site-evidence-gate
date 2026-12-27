@@ -1,0 +1,24 @@
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Serve fixture site
+        run: |
+          python3 -m http.server 8765 --directory tests/fixtures/site &
+          sleep 2
+      - name: Self-test the Action from this repository
+        uses: ./
+        with:
+          urls: |
+            http://127.0.0.1:8765/
+          allow-private: "true"
+          min-score: "80"
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.

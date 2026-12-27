@@ -1,0 +1,72 @@
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.
+name: JAVA1KIND Site Evidence Gate
+description: >-
+  Website evidence checks in CI: status, HTTPS, redirects, title/meta/
+  canonical/OpenGraph, robots.txt, sitemap.xml, llms.txt, security
+  headers, 0-100 score. No token; network only to URLs you supply.
+author: JAVA1KIND
+branding:
+  icon: globe
+  color: yellow
+inputs:
+  urls:
+    description: Newline or comma separated URLs to check.
+    required: true
+  min-score:
+    description: Minimum 0-100 score every URL must reach.
+    required: false
+    default: "70"
+  timeout-seconds:
+    description: Per-request timeout in seconds.
+    required: false
+    default: "15"
+  allow-private:
+    description: >-
+      Allow hosts resolving to private/loopback addresses. Default false
+      (SSRF guard); set true only for local/staging testing.
+    required: false
+    default: "false"
+  fail-on-error:
+    description: Fail the job on fetch errors or non-2xx status.
+    required: false
+    default: "true"
+  report-output:
+    description: Where to write the JSON report.
+    required: false
+    default: site-evidence.json
+outputs:
+  result:
+    description: pass or fail.
+    value: ${{ steps.gate.outputs.result }}
+  score:
+    description: Average 0-100 score across checked URLs.
+    value: ${{ steps.gate.outputs.score }}
+  url-count:
+    description: Number of URLs checked.
+    value: ${{ steps.gate.outputs.url-count }}
+  report-path:
+    description: Path of the written JSON report.
+    value: ${{ steps.gate.outputs.report-path }}
+runs:
+  using: composite
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        INPUT_URLS: ${{ inputs.urls }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_TIMEOUT: ${{ inputs.timeout-seconds }}
+        INPUT_ALLOW_PRIVATE: ${{ inputs.allow-private }}
+        INPUT_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        INPUT_REPORT_OUTPUT: ${{ inputs.report-output }}
+      run: |
+        args=(
+          --urls "$INPUT_URLS"
+          --min-score "$INPUT_MIN_SCORE"
+          --timeout-seconds "$INPUT_TIMEOUT"
+          --report-output "$INPUT_REPORT_OUTPUT"
+        )
+        if [ "$INPUT_ALLOW_PRIVATE" = "true" ]; then args+=(--allow-private); fi
+        if [ "$INPUT_FAIL_ON_ERROR" = "true" ]; then args+=(--fail-on-error); fi
+        python3 "$GITHUB_ACTION_PATH/src/gate.py" "${args[@]}"
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.

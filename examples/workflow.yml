@@ -1,0 +1,28 @@
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.
+# Example consumer workflow. Replace <publisher> at Marketplace publication.
+name: Site evidence
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * *"
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: <publisher>/java1kind-site-evidence-gate@v1
+        id: gate
+        with:
+          urls: |
+            https://example.com/
+            https://example.com/products
+          min-score: "80"
+          timeout-seconds: "15"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-evidence
+          path: ${{ steps.gate.outputs.report-path }}
+# Copyright © 2026 Devin B. Royal. All Rights Reserved.

@@ -1,0 +1,5 @@
+# Fixture Site
+
+> Local fixture for Site Evidence Gate tests.
+
+- [Home](https://example.com/): fixture home page
